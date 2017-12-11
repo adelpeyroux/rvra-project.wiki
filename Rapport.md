@@ -2,48 +2,47 @@
 
 ## Introduction
 
-Notre projet se base sur le principe de la ReacTable (lien [ici](http://reactable.com))
+Notre projet se base sur le principe de la [ReacTable ](http://reactable.com).
 
 <figure>
  <center>
   <img src="http://reactable.com/wp-content/uploads/2014/12/reactable-museum-exhibitons-2.png" alt="reactable"><br />
-  <figcaption>Reactable image issus du site officie http://reactable.com</figcaption>
+  <figcaption>Reactable, image issue du site officiel http://reactable.com</figcaption>
  </center>
 </figure>
 
 La ReacTable est une table tactile permettant, à l'aide de différents nœuds, de générer du son. Il existe une multitude de nœuds différents selon les sons que l'on souhaite obtenir:
-- Nœud de synthèse sonore (génère des sinusoïde)
-- Nœud de traitement du signal (filtre, synthèse AM, FM)
+- Nœud de synthèse sonore (génère des sinusoïdes)
+- Nœud de traitement du signal (filtre, synthèse AM,synthèse FM)
 - etc.
 
-Notre projet est de reproduire son fonctionnement à l'aide d'une simple caméra et de marqueur ARUCO.
-lien [ici](https://docs.opencv.org/3.1.0/d5/dae/tutorial_aruco_detection.html). Vous trouverez également une liste des marqueurs utilisés [ici](https://github.com/adelpeyroux/rvra-project/tree/master/markers).
+Notre projet est de reproduire son fonctionnement à l'aide d'une simple caméra et de marqueur [Aruco](https://docs.opencv.org/3.1.0/d5/dae/tutorial_aruco_detection.html). Vous trouverez également une liste des marqueurs utilisés [ici](https://github.com/adelpeyroux/rvra-project/tree/master/markers).
 
 Les objectifs attendus:
-- détecter des marqueurs ARUCO et les identifier
+- détecter des marqueurs Aruco et les identifier
 - Générer un résultat sonore en fonction des marqueurs utilisés
 - Visualiser les liaisons entre les marqueurs pour simplifier la manipulation
 
 ## Réalisation
 
-Dans ce projet nous allons utiliser un nombre limité de types de marqueur:
-- les sources
-- Sinusoïde "Si"
-- square "Sq"
-- Saw "Sa"
-- triangle "T"
-- lecture de fichiers sonores "F0, F1, F2, F3"
-- noise "R"
-- Numérique "N"
+Dans ce projet, nous allons utiliser un nombre limité de types de marqueur:
+- Les sources : 
+  - Sinusoïde "Si"
+  - Square "Sq"
+  - Saw "Sa"
+  - Triangle "T"
+  - Lecture de fichiers sonores "F0, F1, F2, F3"
+  - Noise "R"
+  - Numérique "N"
 
-- les filtres
+- Les filtres : 
   - AM "A"
   - FM "F"
   - Add "+"
 
 ### Traitement des marqueurs
 
-Tout d'abord voici les marqueurs que nous utilisons:
+Tout d'abord, voici les marqueurs que nous utilisons:
 
 <table>
 <tr>
@@ -59,23 +58,23 @@ Tout d'abord voici les marqueurs que nous utilisons:
 </tr>
 </table>
 
-Nous les avons collé directement sur des cubes pour éviter de les masquer lors de la manipulation.
+Nous les avons collés directement sur des cubes pour éviter de les masquer lors de la manipulation.
 
-Nous utilisons Aruco et opencv pour permettre de repérer ces marqueurs. Aruco nous renvoie une structure de données contant l'orientation du marqueur, sa position et son identifiant.
+Nous utilisons Aruco et OpenCV pour permettre de repérer ces marqueurs. Aruco nous renvoie une structure de données contenant l'orientation du marqueur, sa position et son identifiant.
 
-À partir de ces informations, nous avons choisi de créer un graph dont la racine commence au centre de l'affichage.
+À partir de ces informations, nous avons choisi de créer un graphe dont la racine commence au centre de l'affichage.
 Un noeud source ne peut pas avoir de parent, un noeud interne peut n'avoir n parents et n fils.
-Pour générer les liaisons de notre graph, nous avons opté pour des liaisons par proximité.
+Pour générer les liaisons de notre graphe, nous avons opté pour des liaisons par proximité.
 
 ``` c++
 // sources : tableau contenant toutes les sources
-// effects : tableau contenant tout les noeuds d'effet.
+// effects : tableau contenant tous les noeuds d'effet.
 for (int id : sources) {
 	Node current(_markers[id], id, time);
 	Node tmp;
 	bool find;
 	do {
-		find = FindProximity(current, effects, tmp); // retourne si un noeud est entre le noeud actuel et le centre, si il y a un noeud alors il est stocké dans tmp
+		find = FindProximity(current, effects, tmp); // retourne si un noeud est entre le noeud actuel et le centre, s'il y a un noeud alors il est stocké dans tmp
 		if (find) {
 			AddEdge(current.GetMarkerIndex(), tmp.GetMarkerIndex());
 			tmp.AddInput(current);
@@ -95,17 +94,17 @@ Voici une capture d’écran d'un graph généré.
 [[ressources/imgs/lot-of-markers.png]]
 </center>
 
-Un des problèmes les plus importants dans cette partie fut de gérer les disparitions des marqueurs dus à la qualité de la caméra. En effet, de temps en temps avec les changements de luminosité, ARUCO n'arrive plus à détecter un marqueur ce phénomène ne dure qu'un brève instant. Pour contrer ce problème nous avons mis en place une rémanence de chaque marqueur dans le temps. Cela signifie que si un marqueur disparaît de l'écran il faut attendre un brève instant avant qu'il soit supprimer du graph. Ce principe évite donc la suppression et réapparition soudaine des marqueurs.
+Un des problèmes les plus importants dans cette partie fut de gérer les disparitions des marqueurs dus à la qualité de la caméra. En effet, de temps en temps avec les changements de luminosité, ARUCO n'arrive plus à détecter un marqueur ce phénomène ne dure qu'un bref instant. Pour contrer ce problème, nous avons mis en place une rémanence de chaque marqueur dans le temps. Cela signifie que si un marqueur disparaît de l'écran il faut attendre un bref instant avant qu'il soit supprimé du graphe. Ce principe évite donc la suppression et réapparition soudaine des marqueurs.
 
 
 
 ### Génération des sons
 
-Nous devons générer une sortie sonore à partir des différents éléments du graph. Tout d'abord nous allons commencer par détailler les actions de chaque noeud.
+Nous devons générer une sortie sonore à partir des différents éléments du graphe. Tout d'abord nous allons commencer par détailler les actions de chaque noeud.
 
 Qu'est-ce qu'une source ?
 
-Un source est un noeud qui va générer un signal sonore caractérisé par son type (un tableau qui sera transmis directement à la carte son).
+Une source est un noeud qui va générer un signal sonore caractérisé par son type (un tableau qui sera transmis directement à la carte son).
 
 <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
   <mi>amplitude</mi>
@@ -128,18 +127,18 @@ Avec les paramètres qui varient selon l'orientation des marqueurs.
 
 Pour les différents effets, nous avons réutilisé les formules apprises en traitement du son, en les adaptant à notre problème. (voir le cours [ici](http://dept-info.labri.fr/~mrobine/TSMA/Synthese_Sonore/syntheseNL/Cours_synthese_modulation.pdf))
 
-Nous sommes tomber sur deux problèmes majeurs dans cette partie:
-- le temps de génération (44100 échantillons par seconde)
-- le suivi de phase
+Nous sommes tombés sur deux problèmes majeurs dans cette partie :
+- le temps de génération (44100 échantillons par seconde).
+- le suivi de phase.
 
 #### temps de synthèse sonore
 
 Pour obtenir un son fluide, il nous faut générer 44100 échantillons par seconde.
-Dans notre première implémentation, les parties (reconnaissance, génération du graph, la synthèse du son) s'exécutaient dans le même thread, cette version ne permettait pas d'obtenir le nombre d'échantillons voulus. Pour résoudre ce problème nous avons choisi d'exécuter la partie synthèse sonore dans un thread indépendant.
+Dans notre première implémentation, les parties (reconnaissance, génération du graph, la synthèse du son) s'exécutaient dans le même thread, cette version ne permettait pas d'obtenir le nombre d'échantillons voulus. Pour résoudre ce problème, nous avons choisi d'exécuter la partie synthèse sonore dans un thread indépendant.
 
 #### le suivi de phase
 
-Lorsque le suivi de phase n'est pas respecté, nous pouvons constater des clics dans le signal. Ce phénomène n'est pas agréable à l'utilisateur. Nous avons dû mettre en place se suivit de phase. Pour chaque source sonore nous sauvegardons la phase pour permettre de générer le bon échantillon et ainsi éviter les clics dans le signal.
+Lorsque le suivi de phase n'est pas respecté, nous pouvons constater des clics dans le signal. Ce phénomène n'est pas agréable à l'utilisateur. Nous avons dû mettre en place se suivit de phase. Pour chaque source sonore, nous sauvegardons la phase pour permettre de générer le bon échantillon et ainsi éviter les clics dans le signal.
 
 
 ### Interface de visualisation
@@ -154,12 +153,12 @@ La classe peut être divisée en deux parties, l'affichage fixe et l'affichage d
 Sur l’ensemble de l’affichage, on peut également définir un niveau de transparence de l’interface. Cela nous permet, par exemple, de conserver un visuel de la réalité derrière la surimpression.
 
 Les marqueurs quant à eux sont, pour le moment, représenté par un code couleur et un caractère en fonction de leur type.
-- ROUGE : Sinusoïde, lecture d'un fichier sonore, saw, square, triangle
-- VERT : Noise
-- BLEU : Numérique
-- JAUNE : AM
-- MAGENTA : FM
-- CYAN : ADD
+- ROUGE : Sinusoïde, lecture d'un fichier sonore, saw, square, triangle.
+- VERT : Noise.
+- BLEU : Numérique.
+- JAUNE : AM.
+- MAGENTA : FM.
+- CYAN : ADD.
 
  De plus, ils possèdent un cercle les entourant indiquant l’orientation du marqueur. Cette orientation permet de régler le paramètre associé au type de marqueur (par exemple la fréquence d’un oscillateur).
 
@@ -180,7 +179,7 @@ Les marqueurs quant à eux sont, pour le moment, représenté par un code couleu
 ## Conclusion
 
 Ce projet est fonctionnel en état et permet de produire des sons plus ou moins complexes.
-Dans ce projet nous avons pu mettre en application à la fois les connaissances en RVRA, mais également des connaissances issues d'ue telles que le traitement du son. Il nous a permis de nous confronter aux applications temps réel avec les contraintes que cela implique.
+Dans ce projet nous avons pu mettre en application à la fois les connaissances en RVRA, mais également des connaissances issues d'UE telles que le traitement du son. Il nous a permis de nous confronter aux applications temps réel avec les contraintes que cela implique.
  
 Voici une vidéo montrant notre projet en action
 

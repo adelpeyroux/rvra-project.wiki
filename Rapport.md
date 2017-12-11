@@ -7,7 +7,7 @@
 
 ### Traitement des markers
 
-### Génération des son
+### Génération des sons
 
 
 ### Interface de visualisation

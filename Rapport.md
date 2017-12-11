@@ -13,7 +13,7 @@ Notre projet se base sur le principe de la [ReacTable ](http://reactable.com).
 
 La ReacTable est une table tactile permettant, à l'aide de différents nœuds, de générer du son. Il existe une multitude de nœuds différents selon les sons que l'on souhaite obtenir:
 - Nœud de synthèse sonore (génère des sinusoïdes)
-- Nœud de traitement du signal (filtre, synthèse AM,synthèse FM)
+- Nœud de traitement du signal (filtre, synthèse AM, synthèse FM)
 - etc.
 
 Notre projet est de reproduire son fonctionnement à l'aide d'une simple caméra et de marqueur [Aruco](https://docs.opencv.org/3.1.0/d5/dae/tutorial_aruco_detection.html). Vous trouverez également une liste des marqueurs utilisés [ici](https://github.com/adelpeyroux/rvra-project/tree/master/markers).

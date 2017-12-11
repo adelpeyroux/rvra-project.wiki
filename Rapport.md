@@ -19,7 +19,7 @@ La ReacTable est une table tactile permettant, à l'aide de différents nœuds, 
 Notre projet est de reproduire son fonctionnement à l'aide d'une simple caméra et de marqueur [Aruco](https://docs.opencv.org/3.1.0/d5/dae/tutorial_aruco_detection.html). Vous trouverez également une liste des marqueurs utilisés [ici](https://github.com/adelpeyroux/rvra-project/tree/master/markers).
 
 Les objectifs attendus:
-- détecter des marqueurs Aruco et les identifier
+- détecter des marqueurs ArUco et les identifier
 - Générer un résultat sonore en fonction des marqueurs utilisés
 - Visualiser les liaisons entre les marqueurs pour simplifier la manipulation
 

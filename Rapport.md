@@ -63,7 +63,7 @@ Nous les avons collés directement sur des cubes pour éviter de les masquer lor
 Nous utilisons Aruco et OpenCV pour permettre de repérer ces marqueurs. Aruco nous renvoie une structure de données contenant l'orientation du marqueur, sa position et son identifiant.
 
 À partir de ces informations, nous avons choisi de créer un graphe dont la racine commence au centre de l'affichage.
-Un noeud source ne peut pas avoir de parent, un noeud interne peut n'avoir n parents et n fils.
+Un noeud source ne peut pas avoir de parent. Un noeud interne peut avoir n parents et n fils.
 Pour générer les liaisons de notre graphe, nous avons opté pour des liaisons par proximité.
 
 ``` c++
@@ -88,13 +88,13 @@ for (int id : sources) {
 }
 ```
 
-Voici une capture d’écran d'un graph généré.
+Voici une capture d’écran d'un graphe généré.
 
 <center>
 [[ressources/imgs/lot-of-markers.png]]
 </center>
 
-Un des problèmes les plus importants dans cette partie fut de gérer les disparitions des marqueurs dus à la qualité de la caméra. En effet, de temps en temps avec les changements de luminosité, ARUCO n'arrive plus à détecter un marqueur ce phénomène ne dure qu'un bref instant. Pour contrer ce problème, nous avons mis en place une rémanence de chaque marqueur dans le temps. Cela signifie que si un marqueur disparaît de l'écran il faut attendre un bref instant avant qu'il soit supprimé du graphe. Ce principe évite donc la suppression et réapparition soudaine des marqueurs.
+Un des problèmes les plus importants dans cette partie fut de gérer les disparitions des marqueurs dus à la qualité de la caméra. En effet, de temps en temps avec les changements de luminosité, Aruco n'arrive plus à détecter un marqueur, ce phénomène ne dure qu'un bref instant. Pour contrer ce problème, nous avons mis en place une rémanence de chaque marqueur dans le temps. Cela signifie que si un marqueur disparaît de l'écran il faut attendre un bref instant avant qu'il soit supprimé du graphe. Ce principe évite donc la suppression et réapparition soudaine des marqueurs.
 
 
 
@@ -134,11 +134,11 @@ Nous sommes tombés sur deux problèmes majeurs dans cette partie :
 #### temps de synthèse sonore
 
 Pour obtenir un son fluide, il nous faut générer 44100 échantillons par seconde.
-Dans notre première implémentation, les parties (reconnaissance, génération du graph, la synthèse du son) s'exécutaient dans le même thread, cette version ne permettait pas d'obtenir le nombre d'échantillons voulus. Pour résoudre ce problème, nous avons choisi d'exécuter la partie synthèse sonore dans un thread indépendant.
+Dans notre première implémentation, les parties (reconnaissance, génération du graphe, la synthèse du son) s'exécutaient dans le même thread, cette version ne permettait pas d'obtenir le nombre d'échantillons voulus. Pour résoudre ce problème, nous avons choisi d'exécuter la partie synthèse sonore dans un thread indépendant.
 
 #### le suivi de phase
 
-Lorsque le suivi de phase n'est pas respecté, nous pouvons constater des clics dans le signal. Ce phénomène n'est pas agréable à l'utilisateur. Nous avons dû mettre en place se suivit de phase. Pour chaque source sonore, nous sauvegardons la phase pour permettre de générer le bon échantillon et ainsi éviter les clics dans le signal.
+Lorsque le suivi de phase n'est pas respecté, nous pouvons constater des clics dans le signal. Ce phénomène n'est pas agréable à l'utilisateur. Nous avons dû mettre en place un suivi de phase. Pour chaque source sonore, nous sauvegardons la phase pour permettre de générer le bon échantillon et ainsi éviter les clics dans le signal.
 
 
 ### Interface de visualisation
